@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - SecureBank{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="welcome-section">
+        <h1>Welcome back, {{ user.full_name }}!</h1>
+        <p>Account Number: {{ user.account_number }}</p>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Balance Card -->
+        <div class="card balance-card">
+            <div class="card-header">
+                <h3><i class="fas fa-wallet"></i> Current Balance</h3>
+            </div>
+            <div class="card-body">
+                <div class="balance-amount" id="balance">
+                    ${{ "%.2f"|format(user.balance) }}
+                </div>
+                <button class="btn btn-sm" onclick="refreshBalance()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card actions-card">
+            <div class="card-header">
+                <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+            </div>
+            <div class="card-body">
+                <div class="action-buttons">
+                    <a href="{{ url_for('transaction.transfer') }}" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Send Money
+                    </a>
+                    <a href="{{ url_for('transaction.history') }}" class="btn btn-secondary">
+                        <i class="fas fa-history"></i> View History
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="card transactions-card">
+            <div class="card-header">
+                <h3><i class="fas fa-list"></i> Recent Transactions</h3>
+                <a href="{{ url_for('transaction.history') }}" class="view-all">View All</a>
+            </div>
+            <div class="card-body">
+                {% if transactions %}
+                    <div class="transaction-list">
+                        {% for transaction in transactions %}
+                        <div class="transaction-item">
+                            <div class="transaction-icon">
+                                {% if transaction.type == 'credit' %}
+                                    <i class="fas fa-arrow-down text-success"></i>
+                                {% else %}
+                                    <i class="fas fa-arrow-up text-danger"></i>
+                                {% endif %}
+                            </div>
+                            <div class="transaction-details">
+                                <div class="transaction-description">{{ transaction.description }}</div>
+                                <div class="transaction-date">{{ transaction.timestamp.strftime('%Y-%m-%d %H:%M') }}</div>
+                            </div>
+                            <div class="transaction-amount {{ 'credit' if transaction.type == 'credit' else 'debit' }}">
+                                {{ '+' if transaction.type == 'credit' else '-' }}${{ "%.2f"|format(transaction.amount) }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="no-transactions">No recent transactions</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Account Info -->
+        <div class="card info-card">
+            <div class="card-header">
+                <h3><i class="fas fa-info-circle"></i> Account Information</h3>
+            </div>
+            <div class="card-body">
+                <div class="info-item">
+                    <span class="info-label">Account Holder:</span>
+                    <span class="info-value">{{ user.full_name }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Account Number:</span>
+                    <span class="info-value">{{ user.account_number }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Email:</span>
+                    <span class="info-value">{{ user.email }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Phone:</span>
+                    <span class="info-value">{{ user.phone }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function refreshBalance() {
+    try {
+        const response = await fetch('/api/balance');
+        const data = await response.json();
+        document.getElementById('balance').textContent = `$${data.balance.toFixed(2)}`;
+        
+        // Add refresh animation
+        const balanceElement = document.getElementById('balance');
+        balanceElement.style.transform = 'scale(1.1)';
+        setTimeout(() => {
+            balanceElement.style.transform = 'scale(1)';
+        }, 200);
+    } catch (error) {
+        console.error('Error refreshing balance:', error);
+    }
+}
+</script>
+{% endblock %}

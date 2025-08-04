@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Transaction History - Banking App{% endblock %}
+
+{% block content %}
+<div class="transaction-history">
+    <h2>Transaction History</h2>
+    <div class="account-info">
+        <h3>{{ account.account_type }} - {{ account.account_number }}</h3>
+        <p>Current Balance: ${{ "%.2f"|format(account.balance) }}</p>
+    </div>
+
+    <div class="transactions-list">
+        {% if account.transactions %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transaction in account.transactions|sort(attribute='timestamp', reverse=true) %}
+                        <tr>
+                            <td>{{ transaction.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                            <td>{{ transaction.transaction_type }}</td>
+                            <td>${{ "%.2f"|format(transaction.amount) }}</td>
+                            <td>{{ transaction.description }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No transactions found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
